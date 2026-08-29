@@ -187,7 +187,7 @@ would be theatre.
 
 A deterministic model is not a compromise for a replay engine; it is the correct fixture, the
 same way a fake clock is the correct fixture for testing a scheduler. It also means the test
-suite is hermetic and free — which is why this project has 65 real tests when most LLM
+suite is hermetic and free — which is why this project has 67 real tests when most LLM
 projects have none.
 
 `ApiModelProvider` exists as an unexercised stub so the seam is visibly real rather than
@@ -242,7 +242,7 @@ python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"
 .venv/bin/agentrr ls                           # what has been recorded
 .venv/bin/agentrr show r_0002                  # one run in full
 
-.venv/bin/pytest                               # 65 tests, offline, ~5s
+.venv/bin/pytest                               # 67 tests, offline, ~5s
 ./demo.sh                                      # the five acts above
 python bench/bench_replay.py                   # the table above
 ```

@@ -135,9 +135,20 @@ class RunStore:
         return run
 
     def resolve(self, run_id: str) -> str:
-        """Accept an exact id or an unambiguous prefix, so demos can type `r_1`."""
+        """Accept an exact id, a bare number, or an unambiguous prefix.
+
+        Run ids are zero-padded so they sort correctly, but nobody wants to
+        type `r_0001` twenty times while poking at a run by hand. `1`, `r_1`
+        and `r_0001` all resolve to the same run.
+        """
         if (self.root / run_id).is_dir():
             return run_id
+
+        digits = run_id[2:] if run_id.startswith("r_") else run_id
+        if digits.isdigit():
+            padded = f"r_{int(digits):04d}"
+            if (self.root / padded).is_dir():
+                return padded
         matches = sorted(p.name for p in self.root.glob(f"{run_id}*") if p.is_dir())
         if len(matches) == 1:
             return matches[0]

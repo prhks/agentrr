@@ -88,3 +88,22 @@ def test_event_response_is_also_snapshotted():
     e = Event.create(0, TOOL, "t", {}, response)
     response["items"].append("mutated")
     assert e.response["items"] == []
+
+
+def test_run_ids_resolve_from_shorthand(tmp_path):
+    """Nobody wants to type r_0001 twenty times while poking at a run by hand."""
+    store = RunStore(tmp_path)
+    store.create("one")
+    for shorthand in ("r_0001", "r_1", "1"):
+        assert store.resolve(shorthand) == "r_0001"
+
+
+def test_unknown_run_id_still_raises(tmp_path):
+    store = RunStore(tmp_path)
+    store.create("one")
+    for missing in ("r_0009", "9", "nope"):
+        try:
+            store.resolve(missing)
+        except KeyError:
+            continue
+        raise AssertionError(f"{missing} should not have resolved")
