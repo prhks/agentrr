@@ -1,0 +1,26 @@
+name: ci
+
+# No secrets, no network, no API keys. The determinism that makes replay work
+# is the same property that lets the whole suite run here for free.
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install -e ".[dev]"
+      - name: unit tests
+        run: pytest -q
+      - name: end-to-end demo (fails if any claim breaks)
+        run: ./demo.sh
+      - name: benchmarks (fails if any claim breaks)
+        run: python bench/bench_replay.py
